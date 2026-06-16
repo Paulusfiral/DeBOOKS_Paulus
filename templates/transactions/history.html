@@ -1,0 +1,27 @@
+{% extends 'base.html' %} {% block content %}
+<h2>Riwayat Transaksi</h2>
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Campaign</th>
+      <th>Amount (ETH)</th>
+      <th>Tx Hash</th>
+      <th>Tanggal</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in transactions %}
+    <tr>
+      <td>{{ t['id'] }}</td>
+      <td>{{ t['campaign_title'] or '-' }}</td>
+      <td>{{ t['amount_eth'] }}</td>
+      <td><a href="#">{{ t['tx_hash'] }}</a></td>
+      <td>{{ t['created_at'] }}</td>
+      <td>{{ t['status'] }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,335 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="page-container">
+  <section class="dashboard-header">
+    <div
+      class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-4"
+    >
+      <div>
+        <span class="badge bg-primary rounded-pill px-3 py-2 mb-3">
+          <i class="fas fa-shield-alt me-2"></i>Admin Control Panel
+        </span>
+
+        <div class="dashboard-title">
+          <i class="fas fa-cogs"></i>
+          <div>
+            <h2 class="mb-2">Platform Overview</h2>
+            <p class="text-muted mb-0">
+              Monitor campaign health, review activity, and manage platform
+              actions in one place.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-muted text-end">
+        <div class="small text-uppercase mb-1">Server Time</div>
+        <div class="fw-bold font-monospace" id="clock">00:00:00</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-4">
+    <div class="row g-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-card-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-card-value">{{ total_donatur }}</div>
+          <div class="stat-card-label">Total Users</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-card-icon"><i class="fas fa-book-open"></i></div>
+          <div class="stat-card-value">{{ total_campaigns }}</div>
+          <div class="stat-card-label">Total Campaigns</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-card-icon">
+            <i class="fas fa-hand-holding-heart"></i>
+          </div>
+          <div class="stat-card-value">{{ total_donations }}</div>
+          <div class="stat-card-label">Recorded Donations</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-card-icon"><i class="fas fa-clock"></i></div>
+          <div class="stat-card-value">{{ pending_transactions }}</div>
+          <div class="stat-card-label">Pending Transactions</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-5">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card card-body shadow-sm border-0">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h5 class="mb-1">Administrative Actions</h5>
+              <p class="text-muted mb-0">
+                Quick links to the most important platform management tasks.
+              </p>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <a
+                href="{{ url_for('admin_campaigns') }}"
+                class="card action-card text-decoration-none h-100"
+              >
+                <div class="card-body">
+                  <div class="d-flex align-items-center gap-3 mb-3">
+                    <span
+                      class="badge bg-primary bg-opacity-15 text-primary p-3 rounded-circle"
+                      ><i class="fas fa-bullhorn"></i
+                    ></span>
+                    <div>
+                      <h6 class="mb-1">Manage Campaigns</h6>
+                      <p class="text-muted mb-0">
+                        Review and approve campaign submissions.
+                      </p>
+                    </div>
+                  </div>
+                  {% if pending_campaigns > 0 %}
+                  <span class="badge bg-danger"
+                    >{{ pending_campaigns }} Pending</span
+                  >
+                  {% endif %}
+                </div>
+              </a>
+            </div>
+
+            <div class="col-md-6">
+              <a
+                href="{{ url_for('admin_users') }}"
+                class="card action-card text-decoration-none h-100"
+              >
+                <div class="card-body">
+                  <div class="d-flex align-items-center gap-3 mb-3">
+                    <span
+                      class="badge bg-warning bg-opacity-15 text-warning p-3 rounded-circle"
+                      ><i class="fas fa-user-cog"></i
+                    ></span>
+                    <div>
+                      <h6 class="mb-1">Manage Users</h6>
+                      <p class="text-muted mb-0">
+                        View user accounts and roles.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+
+            <div class="col-md-6">
+              <a
+                href="{{ url_for('transactions.admin_transactions') }}"
+                class="card action-card text-decoration-none h-100"
+              >
+                <div class="card-body">
+                  <div class="d-flex align-items-center gap-3 mb-3">
+                    <span
+                      class="badge bg-info bg-opacity-15 text-info p-3 rounded-circle"
+                      ><i class="fas fa-receipt"></i
+                    ></span>
+                    <div>
+                      <h6 class="mb-1">Transactions</h6>
+                      <p class="text-muted mb-0">
+                        Review blockchain payments and records.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+
+            <div class="col-md-6">
+              <a
+                href="{{ url_for('admin_analytics') }}"
+                class="card action-card text-decoration-none h-100"
+              >
+                <div class="card-body">
+                  <div class="d-flex align-items-center gap-3 mb-3">
+                    <span
+                      class="badge bg-success bg-opacity-15 text-success p-3 rounded-circle"
+                      ><i class="fas fa-chart-line"></i
+                    ></span>
+                    <div>
+                      <h6 class="mb-1">Analytics</h6>
+                      <p class="text-muted mb-0">
+                        Monitor donations and campaign performance.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <h6 class="text-muted text-uppercase mb-3">
+              Weekly activity overview
+            </h6>
+            <div class="progress progress-condensed">
+              <div
+                class="progress-bar bg-primary progress-bar-45"
+                role="progressbar"
+                aria-label="New activity"
+                aria-valuenow="45"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              ></div>
+              <div
+                class="progress-bar bg-secondary progress-bar-25"
+                role="progressbar"
+                aria-label="Ongoing activity"
+                aria-valuenow="25"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              ></div>
+              <div
+                class="progress-bar bg-warning progress-bar-15"
+                role="progressbar"
+                aria-label="Needs review"
+                aria-valuenow="15"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              ></div>
+            </div>
+            <div class="d-flex gap-3 mt-2 small text-muted">
+              <span><i class="fas fa-circle text-primary me-1"></i>New</span>
+              <span
+                ><i class="fas fa-circle text-secondary me-1"></i>Ongoing</span
+              >
+              <span
+                ><i class="fas fa-circle text-warning me-1"></i>Needs
+                Review</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <h5 class="mb-1">Connection Status</h5>
+                <p class="text-muted mb-0">
+                  Blockchain and Ganache integration details.
+                </p>
+              </div>
+              <span class="badge bg-success bg-opacity-15 text-success"
+                >Live</span
+              >
+            </div>
+
+            <div class="font-monospace small text-muted mb-3 flex-grow-1">
+              <div class="mb-2">
+                <span class="text-success">$</span> Connecting to Ganache...
+              </div>
+              <div class="mb-2">
+                <strong>Provider:</strong> {{ ganache_provider or 'N/A' }}
+              </div>
+              {% if contract_ready %}
+              <div class="mb-2 text-success">
+                <strong>Status:</strong> Connected
+              </div>
+              <div class="mb-2">
+                <strong>Network ID:</strong> {{ chain_id }}
+              </div>
+              <div class="mb-2">
+                <strong>Contract:</strong> {{ contract_address or 'N/A' }}
+              </div>
+              <div class="mb-2">
+                <strong>Balance:</strong> {{ contract_balance_eth or 'N/A' }}
+                ETH
+              </div>
+              {% else %}
+              <div class="mb-2 text-danger">Status: Disconnected</div>
+              <div class="mb-2">
+                Ensure Ganache is running and contracts are deployed.
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="text-center pt-3 border-top mt-auto">
+              <small class="text-success fw-bold"
+                ><i class="fas fa-wifi me-2"></i>Live Connection</small
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .action-card {
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .action-card:hover {
+    transform: translateY(-3px);
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+
+  .card-body h5,
+  .card-body h6 {
+    color: var(--text-primary);
+  }
+
+  .stat-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    padding: 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px var(--shadow-color);
+    border-color: var(--primary-color);
+  }
+
+  .progress-condensed {
+    height: 10px;
+    background-color: var(--bg-tertiary);
+  }
+
+  .progress-bar-45 {
+    width: 45%;
+  }
+
+  .progress-bar-25 {
+    width: 25%;
+  }
+
+  .progress-bar-15 {
+    width: 15%;
+  }
+</style>
+
+<script>
+  function updateClock() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString("en-US", { hour12: false });
+    document.getElementById("clock").textContent = timeString;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+</script>
+
+{% endblock %}

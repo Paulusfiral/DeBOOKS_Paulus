@@ -1,0 +1,46 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container page-padding-lg">
+  <h2 class="mb-4">Manajemen Transaksi</h2>
+
+  <div class="mb-3">
+    <a href="?" class="btn btn-outline-light me-2">Semua</a>
+    <a href="?status=pending" class="btn btn-warning me-2">Pending</a>
+    <a href="?status=confirmed" class="btn btn-success me-2">Confirmed</a>
+    <a href="?status=failed" class="btn btn-danger me-2">Failed</a>
+    <a href="/transactions/check_pending" class="btn btn-primary"
+      >Periksa Pending Sekarang</a
+    >
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-dark table-hover align-middle">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Campaign</th>
+          <th>Sender</th>
+          <th>Amount (ETH)</th>
+          <th>Tx Hash</th>
+          <th>Status</th>
+          <th>Created At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transactions %}
+        <tr>
+          <td>{{ t['id'] }}</td>
+          <td>{{ t['campaign_title'] or '-' }}</td>
+          <td>{{ t['sender_name'] or '-' }}</td>
+          <td>{{ t['amount_eth'] }}</td>
+          <td class="max-width-300 break-all">
+            <a href="#">{{ t['tx_hash'] }}</a>
+          </td>
+          <td>{{ t['status'] }}</td>
+          <td>{{ t['created_at'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

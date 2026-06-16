@@ -1,0 +1,460 @@
+{% extends "base.html" %} {% block page_bg %}{% endblock %} {% block content %}
+
+<div
+  class="container position-relative page-padding-lg"
+  style="
+    background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 40px 0;
+    border-radius: 0;
+  "
+>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <a
+        href="/admin/dashboard"
+        class="text-secondary text-decoration-none small mb-2 d-inline-block"
+      >
+        <i class="fas fa-arrow-left me-1"></i> Kembali ke Dashboard
+      </a>
+      <h2 class="fw-bold text-dark m-0">Manajemen Pengguna</h2>
+      <p class="text-muted small">
+        Daftar semua akun yang terdaftar di platform DeBOOKS.
+      </p>
+    </div>
+    <div>
+      <button
+        class="btn btn-primary btn-sm rounded-pill px-3"
+        onclick="alert('Fitur Export akan segera hadir!')"
+      >
+        <i class="fas fa-download me-2"></i>Export Data
+      </button>
+    </div>
+  </div>
+
+  <div
+    class="card rounded-lg overflow-hidden border-0 shadow-sm"
+    style="background: white"
+  >
+    <div
+      class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3"
+    >
+      <div class="d-flex gap-2 align-items-center">
+        <span class="badge bg-primary rounded-pill px-3"
+          >{{ users|length }} Users</span
+        >
+        <span class="text-muted small ms-2"
+          ><i class="fas fa-info-circle me-1"></i>Total pengguna terdaftar</span
+        >
+      </div>
+
+      <div class="input-group input-group-sm max-width-300">
+        <span class="input-group-text bg-white border-secondary"
+          ><i class="fas fa-search text-muted"></i
+        ></span>
+        <input
+          type="text"
+          id="searchInput"
+          class="form-control border-secondary text-dark"
+          placeholder="Cari username..."
+          onkeyup="filterTable()"
+        />
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr class="text-uppercase small text-muted bg-light">
+            <th class="ps-4 py-3">ID</th>
+            <th class="py-3">Username</th>
+            <th class="py-3">Role / Peran</th>
+            <th class="py-3">Wallet Address</th>
+            <th class="py-3 text-end pe-4">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="userTableBody">
+          {% for u in users %}
+          <tr class="border-bottom">
+            <td class="ps-4 text-muted fw-bold">#{{ u.id }}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div
+                  class="avatar-circle me-3 {{ 'bg-danger' if u.role == 'admin' else ('bg-info' if u.role == 'kreator' else 'bg-success') }}"
+                >
+                  {{ u.username[0] | upper }}
+                </div>
+                <span class="fw-bold text-dark username-text"
+                  >{{ u.username }}</span
+                >
+              </div>
+            </td>
+            <td>
+              {% if u.role == 'admin' %}
+              <span
+                class="badge border border-danger text-danger bg-transparent rounded-pill px-3"
+                >ADMIN</span
+              >
+              {% elif u.role == 'kreator' %}
+              <span
+                class="badge border border-info text-info bg-transparent rounded-pill px-3"
+                >KREATOR</span
+              >
+              {% else %}
+              <span
+                class="badge border border-success text-success bg-transparent rounded-pill px-3"
+                >DONATUR</span
+              >
+              {% endif %}
+            </td>
+            <td class="font-monospace text-muted small">
+              <i class="fab fa-ethereum me-1 text-secondary"></i>
+              {% if u.wallet_address and u.wallet_address !=
+              '0x0000000000000000000000000000000000000000' %} {{
+              u.wallet_address[:8] }}...{{ u.wallet_address[-6:] }} {% else %}
+              <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td class="text-end pe-4">
+              {% if u.username != 'admin' %}
+              <button
+                class="btn-delete-user"
+                title="Hapus User"
+                onclick="openDeleteModal('{{ u.id }}', '{{ u.username }}')"
+              >
+                <i class="fas fa-trash-alt"></i>
+              </button>
+              {% else %}
+              <button
+                class="btn-delete-user disabled"
+                disabled
+                title="Admin Utama tidak bisa dihapus"
+              >
+                <i class="fas fa-lock"></i>
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="text-center py-5 text-muted">
+              Tidak ada data pengguna ditemukan.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="delete-modal-overlay">
+  <div class="delete-modal">
+    <div class="delete-modal-header">
+      <div class="delete-modal-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+    </div>
+
+    <div class="delete-modal-body">
+      <h3 class="delete-modal-title">Hapus User?</h3>
+      <p class="delete-modal-message">
+        Anda akan menghapus user <strong id="deleteUsername"></strong>. Aksi ini
+        tidak dapat dibatalkan.
+      </p>
+    </div>
+
+    <div class="delete-modal-footer">
+      <button class="btn btn-secondary btn-modal" onclick="closeDeleteModal()">
+        <i class="fas fa-times me-2"></i>Batal
+      </button>
+      <button class="btn btn-danger btn-modal" onclick="confirmDelete()">
+        <i class="fas fa-trash-alt me-2"></i>Hapus Selamanya
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Delete Button Styling */
+  .btn-delete-user {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 18px;
+    box-shadow: 0 2px 8px rgba(255, 107, 107, 0.2);
+  }
+
+  .btn-delete-user:hover:not(:disabled) {
+    background: #ff5252;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 107, 107, 0.35);
+  }
+
+  .btn-delete-user:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(255, 107, 107, 0.2);
+  }
+
+  .btn-delete-user.disabled {
+    background: #cbd5e1;
+    color: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
+  }
+  }
+
+  .btn-delete-user.disabled {
+    background: rgba(100, 116, 139, 0.1);
+    color: #64748b;
+    border-color: rgba(100, 116, 139, 0.2);
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* Delete Modal Styling */
+  .delete-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  .delete-modal-overlay.show {
+    display: flex;
+  }
+
+  .delete-modal {
+    background: linear-gradient(135deg, #1a1a1a 0%, #242424 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8),
+                0 0 40px rgba(255, 50, 50, 0.1);
+    width: 100%;
+    max-width: 420px;
+    overflow: hidden;
+    animation: slideUp 0.3s ease-out;
+  }
+
+  .delete-modal-header {
+    background: linear-gradient(135deg, rgba(255, 50, 50, 0.1), rgba(255, 100, 100, 0.05));
+    padding: 24px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .delete-modal-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto;
+    background: rgba(255, 50, 50, 0.15);
+    border: 2px solid rgba(255, 50, 50, 0.3);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: #ff6b6b;
+  }
+
+  .delete-modal-body {
+    padding: 24px;
+  }
+
+  .delete-modal-title {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 12px 0;
+  }
+
+  .delete-modal-message {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .delete-modal-message strong {
+    color: #ff9999;
+  }
+
+  .delete-modal-footer {
+    display: flex;
+    gap: 12px;
+    padding: 20px 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  .btn-modal {
+    flex: 1;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-modal.btn-secondary {
+    background: rgba(100, 116, 139, 0.2);
+    color: #94a3b8;
+  }
+
+  .btn-modal.btn-secondary:hover {
+    background: rgba(100, 116, 139, 0.3);
+    color: #cbd5e1;
+  }
+
+  .btn-modal.btn-danger {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ff9999;
+  }
+
+  .btn-modal.btn-danger:hover {
+    background: rgba(239, 68, 68, 0.3);
+    color: #ffb3b3;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  let deleteUserId = null;
+
+  function openDeleteModal(userId, username) {
+    console.log("openDeleteModal called with:", userId, username);
+    deleteUserId = userId;
+    const userElement = document.getElementById("deleteUsername");
+    const modalElement = document.getElementById("deleteModal");
+    console.log("Username element:", userElement);
+    console.log("Modal element:", modalElement);
+
+    if (userElement) userElement.textContent = username;
+    if (modalElement) {
+      modalElement.classList.add("show");
+      console.log("Modal show class added");
+    } else {
+      console.error("deleteModal element not found!");
+    }
+  }
+
+  function closeDeleteModal() {
+    const modalElement = document.getElementById("deleteModal");
+    if (modalElement) {
+      modalElement.classList.remove("show");
+    }
+    deleteUserId = null;
+  }
+
+  function confirmDelete() {
+    if (deleteUserId) {
+      window.location.href = `/admin/users/delete/${deleteUserId}`;
+    }
+  }
+
+  // Close modal when clicking outside
+  document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("deleteModal");
+    if (modal) {
+      modal.addEventListener("click", function (e) {
+        if (e.target === this) {
+          closeDeleteModal();
+        }
+      });
+    }
+  });
+
+  // Close modal with Escape key
+  document.addEventListener("keydown", function (e) {
+    if (
+      e.key === "Escape" &&
+      document.getElementById("deleteModal")?.classList.contains("show")
+    ) {
+      closeDeleteModal();
+    }
+  });
+</script>
+
+<style>
+  /* Avatar styling */
+  .avatar-circle {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 0.8rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+</style>
+
+<script>
+  function filterTable() {
+    // Ambil nilai input
+    var input = document.getElementById("searchInput");
+    var filter = input.value.toUpperCase();
+    var table = document.getElementById("userTableBody");
+    var tr = table.getElementsByTagName("tr");
+
+    // Loop semua baris tabel
+    for (var i = 0; i < tr.length; i++) {
+      // Ambil kolom Username (index ke-1)
+      var td = tr[i].getElementsByTagName("td")[1];
+      if (td) {
+        var txtValue = td.textContent || td.innerText;
+        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+          tr[i].style.display = "";
+        } else {
+          tr[i].style.display = "none";
+        }
+      }
+    }
+  }
+</script>
+
+{% endblock %}

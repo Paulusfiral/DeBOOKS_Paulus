@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero d-flex align-items-center justify-content-center text-center">
+    
+    <div class="position-absolute w-100 h-100 hero-bg-static">
+    </div>
+
+        <div class="position-absolute w-100 h-100 panel-overlay-style">
+        </div>
+
+    <div class="container position-relative z-2">
+        <h1 class="display-2 fw-bold mb-4 text-white text-shadow">
+            <span class="accent-red">Sistem Donasi Buku Terdesentralisasi.</span>
+        </h1>
+        
+        <p class="lead text-light mb-5 mx-auto col-md-10 text-shadow opacity-90">
+            DeBOOKS adalah platform inovatif yang menyalurkan donasi buku ke seluruh Indonesia. Kami menggunakan teknologi Blockchain untuk memastikan setiap buku yang Anda sumbangkan tercatat permanen dan tereksekusi dengan transparan, dari Donatur hingga penerima akhir.
+        </p>
+        
+        <div class="d-flex justify-content-center gap-3">
+            {% if session.get('user_id') %}
+                
+                {# TAMPILAN KREATOR #}
+                {% if session['role'] == 'kreator' %}
+                    <a href="/kreator/dashboard" class="btn btn-netflix btn-lg px-5 shadow-lg">
+                        <i class="fas fa-plus-circle me-2"></i> Buat Kampanye
+                    </a>
+                
+                {# TAMPILAN ADMIN #}
+                {% elif session['role'] == 'admin' %}
+                    <a href="/admin/dashboard" class="btn btn-danger btn-lg px-5 shadow-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard Admin
+                    </a>
+
+                {# TAMPILAN DONATUR #}
+                {% else %}
+                    <a href="#campaign-list" class="btn btn-netflix btn-lg px-5 shadow-lg">
+                        <i class="fas fa-book-open me-2"></i> Mulai Donasi
+                    </a>
+                {% endif %}
+
+            {# TAMPILAN BELUM LOGIN #}
+            {% else %}
+                <a href="/login" class="btn btn-netflix btn-lg px-5 shadow-lg">
+                    Mulai Sekarang
+                </a>
+            {% endif %}
+            
+            {# TOMBOL "PELAJARI" DIHAPUS DARI SINI #}
+        </div>
+    </div>
+</div>
+
+<div class="container position-relative z-2 mt-neg-50 mb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="p-4 h-100 rounded text-center border border-secondary glass-feature">
+                <i class="fas fa-link text-danger mb-3 icon-xxl"></i>
+                <h4 class="fw-bold">On-Chain Data</h4>
+                <p class="text-white-50 small mb-0">Semua transaksi donasi dicatat di Ganache Blockchain, mustahil dimanipulasi.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 h-100 rounded text-center border border-secondary glass-feature">
+                <i class="fas fa-globe-asia text-danger mb-3 icon-xxl"></i>
+                <h4 class="fw-bold">Dampak Nyata</h4>
+                <p class="text-white-50 small mb-0">Menjangkau perpustakaan desa dan sekolah di pelosok yang membutuhkan akses buku.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 h-100 rounded text-center border border-secondary glass-feature">
+                <i class="fas fa-user-shield text-danger mb-3 icon-xxl"></i>
+                <h4 class="fw-bold">Terverifikasi</h4>
+                <p class="text-white-50 small mb-0">Kreator dan kampanye diverifikasi untuk mencegah penipuan.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="campaign-list" class="py-5 fade-to-dark">
+    <div class="container">
+        
+        <div class="d-flex justify-content-between align-items-end mb-5 border-bottom border-secondary border-opacity-25 pb-4">
+            <div>
+                <h6 class="text-danger fw-bold text-uppercase ls-2 mb-2">
+                    <i class="fas fa-fire me-1"></i> Trending Now
+                </h6>
+                <h2 class="display-5 fw-bold text-white m-0">Bantu Mereka Membaca</h2>
+            </div>
+            
+            <a href="/donatur/dashboard" class="btn btn-outline-light rounded-pill px-4 py-2 fw-bold small hover-scale d-flex align-items-center cta-outline">
+                <span>Lihat Semua</span> 
+                <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            {% for camp in campaigns %}
+            <div class="col">
+                
+                <a href="{% if session.get('role') == 'donatur' %}/donatur/campaign/{{ camp.id }}{% elif session.get('role') == 'admin' %}/admin/campaign/{{ camp.id }}{% else %}/login{% endif %}" class="text-decoration-none text-white">
+                    
+                    <div class="campaign-card h-100 d-flex flex-column hover-scale-card transition-all">
+                        <div class="position-relative">
+                            
+                            {% if camp.image_filename %}
+                                <img src="{{ url_for('static', filename='uploads/' ~ camp.image_filename) }}" 
+                                     class="card-img-top card-media-180"
+                                     alt="{{ camp.title }}">
+                            {% else %}
+                                <div class="card-img-top d-flex align-items-center justify-content-center bg-secondary card-media-180">
+                                    <i class="fas fa-image text-white-50 fa-2x"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="position-absolute top-0 end-0 m-2">
+                                <span class="badge bg-black bg-opacity-75 backdrop-blur px-3 py-1 rounded-pill">Active</span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-3 d-flex flex-column flex-grow-1 bg-dark bg-opacity-50 border border-secondary border-opacity-25 border-top-0 card-bottom-radius">
+                            <h5 class="fw-bold mb-2 text-truncate">{{ camp.title }}</h5>
+                            <p class="text-white-50 small mb-3 flex-grow-1 line-clamp-3">{{ camp.description }}</p>
+                            
+                            <div class="progress mb-2 progress-xs progress-bg-10">
+                                <div class="progress-bar bg-danger w-45" role="progressbar" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex justify-content-between small">
+                                <span class="text-success fw-bold">{{ camp.target_amount }} ETH</span>
+                                <span class="text-muted">Target</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5">
+                <div class="p-5 rounded border border-secondary cta-outline">
+                    <i class="fas fa-box-open mb-3 display-4 text-secondary"></i>
+                    <p class="text-muted">Belum ada kampanye aktif saat ini.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div id="about" class="container py-5 mt-5">
+    <div class="row align-items-center">
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <h2 class="display-5 fw-bold mb-4">Teknologi untuk<br>Kebaikan Sosial.</h2>
+            <p class="fs-5 text-white-50 mb-4">
+                DeBOOKS menggabungkan keindahan literasi dengan ketangguhan teknologi Blockchain. 
+                Kami percaya bahwa transparansi adalah kunci untuk meningkatkan partisipasi publik dalam donasi.
+            </p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="text-white fw-bold mt-4 mb-3"><i class="fas fa-share-alt me-2 text-danger"></i> Media Sosial</h5>
+                    <ul class="list-unstyled text-white-50">
+                        <li class="mb-2">
+                            <a href="https://www.instagram.com/tim.cikini/?hl=id" target="_blank" class="text-white-50 text-decoration-none hover-white">
+                                <i class="fab fa-instagram text-danger me-2"></i> Instagram (@debooks_id)
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5 class="text-white fw-bold mt-4 mb-3"><i class="fas fa-headset me-2 text-info"></i> Hubungi Kami</h5>
+                    <ul class="list-unstyled text-white-50">
+                         <li class="mb-2">
+                            <a href="https://wa.me/628123456789?text=Halo%20DeBOOKS%2C%20saya%20tertarik%20untuk%20berdonasi%20buku%20dari%20website." target="_blank" class="text-white-50 text-decoration-none hover-white">
+                                <i class="fab fa-whatsapp text-success me-2"></i> WhatsApp (CS DeBOOKS)
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="https://ig.me/m/tim.cikini/?hl=id" target="_blank" class="text-white-50 text-decoration-none hover-white">
+                                <i class="fab fa-instagram text-danger me-2"></i> Direct Message (Instagram)
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="position-relative">
+                 <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                     class="img-fluid rounded shadow-lg border border-secondary img-rotated">
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Hero background: use subtle gradient instead of photo */
+    .hero-bg-static {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(180deg,#f8fafc 0%, #eef2f7 60%, rgba(230,238,248,0.9) 100%);
+        opacity: 1;
+        filter: none;
+        z-index: 0;
+    }
+
+    .hover-scale:hover {
+        transform: scale(1.05);
+        background: rgba(255,255,255,0.1) !important;
+        border-color: rgba(255,255,255,0.5) !important;
+        color: white !important;
+        transition: all 0.3s ease;
+    }
+    
+    .hover-scale-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+    .transition-all { transition: all 0.3s ease; }
+    
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-clamp: 3;
+    }
+    .backdrop-blur { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .ls-2 { letter-spacing: 2px; }
+    .hover-white:hover { color: white !important; }
+</style>
+
+{% endblock %}

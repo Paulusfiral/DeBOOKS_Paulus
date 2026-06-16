@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+env/
+venv/
+ENV/
+.pytest_cache/
+
+# Environments
+.env
+.env.*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Byte-compiled / distribution
+build/
+dist/
+*.egg-info/
+
+# Node
+node_modules/
+
+# Logs
+*.log
+
+# Truffle build artifacts (keep if you want to track builds)
+# build/
+
+# Database
+*.db
+
+# System files
+.DS_Store
+Thumbs.db

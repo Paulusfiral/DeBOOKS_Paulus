@@ -1,0 +1,12 @@
+{
+  "name": "debooks",
+  "version": "0.1.0",
+  "description": "DeBOOKS donation platform smart contract tests",
+  "scripts": {
+    "test": "truffle test"
+  },
+  "devDependencies": {
+    "chai": "^4.3.7",
+    "truffle": "^5.1.67"
+  }
+}

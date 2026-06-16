@@ -1,0 +1,17 @@
+Flask==2.2.5
+web3==6.0.0
+Werkzeug==2.2.3
+python-dotenv==1.0.0
+Flask-SQLAlchemy==3.0.3
+Flask-Migrate==4.0.4
+SQLAlchemy==2.0.19
+psycopg2-binary==2.9.12
+celery==5.3.1
+redis==4.5.5
+gunicorn==20.1.0
+pytest==7.4.3
+Flask-WTF==1.1.1
+blinker==1.6.2
+sentry-sdk==1.26.0
+flake8==6.1.0
+black==24.10.0

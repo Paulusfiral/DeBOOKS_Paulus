@@ -1,0 +1,182 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="page-container">
+  <section class="dashboard-header">
+    <div
+      class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-4"
+    >
+      <div>
+        <span class="badge bg-primary rounded-pill px-3 py-2 mb-3">
+          <i class="fas fa-pen-fancy me-2"></i>Creator Studio
+        </span>
+
+        <div class="dashboard-title">
+          <i class="fas fa-rocket"></i>
+          <div>
+            <h2 class="mb-2">Manage Your Campaigns</h2>
+            <p class="text-muted mb-0">
+              Track campaign approval, update status, and welcome new
+              supporters.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <a href="{{ url_for('kreator_create') }}" class="btn btn-primary btn-lg">
+        <i class="fas fa-plus-circle me-2"></i>Create New Campaign
+      </a>
+    </div>
+
+    <div class="row g-4 mt-4">
+      <div class="col-sm-4">
+        <div class="stat-card">
+          <div class="stat-card-icon"><i class="fas fa-list"></i></div>
+          <div class="stat-card-value">{{ campaigns|length }}</div>
+          <div class="stat-card-label">Total Campaigns</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="stat-card">
+          <div class="stat-card-icon">
+            <i class="fas fa-hourglass-half"></i>
+          </div>
+          <div class="stat-card-value">
+            {{ campaigns|selectattr('status', 'equalto', 'Pending')|list|length
+            }}
+          </div>
+          <div class="stat-card-label">Pending Review</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="stat-card">
+          <div class="stat-card-icon"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-card-value">
+            {{ campaigns|selectattr('status', 'equalto', 'Active')|list|length
+            }}
+          </div>
+          <div class="stat-card-label">Live Campaigns</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-5">
+    <div
+      class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4"
+    >
+      <div>
+        <h3 class="mb-2">Your Campaigns</h3>
+        <p class="text-muted mb-0">
+          See campaign status at a glance and open any campaign for details.
+        </p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for camp in campaigns %}
+      <div class="col-md-6 col-xl-4">
+        <div class="campaign-card">
+          <div class="campaign-card-image">
+            {% if camp.image_filename %}
+            <img
+              src="{{ url_for('static', filename='uploads/' ~ camp.image_filename) }}"
+              alt="{{ camp.title }}"
+            />
+            {% else %}
+            <div
+              class="d-flex align-items-center justify-content-center h-100 bg-secondary text-muted"
+            >
+              <i class="fas fa-image fa-3x"></i>
+            </div>
+            {% endif %} {% set status_class = (camp.status or
+            'Pending')|lower|replace(' ', '-') %}
+            <span class="campaign-card-badge status-{{ status_class }}"
+              >{{ camp.status or 'Pending' }}</span
+            >
+          </div>
+
+          <div class="campaign-card-body">
+            <span class="campaign-card-category"
+              >{{ camp.category or 'General' }}</span
+            >
+            <h5 class="campaign-card-title">{{ camp.title }}</h5>
+            <div class="campaign-card-location">
+              <i class="fas fa-map-marker-alt"></i> {{ camp.location or
+              'Location not set' }}
+            </div>
+            <p class="campaign-card-description">
+              {{ camp.description or 'Describe your campaign with a clear
+              message to inspire donors.' }}
+            </p>
+
+            <div class="campaign-card-stats">
+              <div class="campaign-stat">
+                <div class="campaign-stat-value">
+                  {{ camp.target_amount or 0 }} ETH
+                </div>
+                <div class="campaign-stat-label">Campaign Goal</div>
+              </div>
+              <div class="campaign-stat">
+                <div class="campaign-stat-value">
+                  {{ camp.deadline or 'No deadline' }}
+                </div>
+                <div class="campaign-stat-label">Deadline</div>
+              </div>
+            </div>
+            <div class="campaign-card-stats mt-3">
+              <div class="campaign-stat">
+                <div class="campaign-stat-value">
+                  {{ camp.donation_count or 0 }}
+                </div>
+                <div class="campaign-stat-label">Donasi Langsung</div>
+              </div>
+              <div class="campaign-stat">
+                <div class="campaign-stat-value">
+                  {{ camp.pledge_count or 0 }}
+                </div>
+                <div class="campaign-stat-label">Janji Donasi</div>
+              </div>
+            </div>
+
+            <div class="campaign-card-actions">
+              <a
+                href="{{ url_for('kreator_campaign_detail', campaign_id=camp.id) }}"
+                class="btn btn-primary btn-sm"
+              >
+                <i class="fas fa-book-open me-2"></i>View Campaign
+              </a>
+              <a
+                href="{{ url_for('kreator_create') }}"
+                class="btn btn-outline-primary btn-sm"
+              >
+                <i class="fas fa-edit me-2"></i>Edit Details
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12">
+        <div class="card shadow-sm border-0">
+          <div class="card-body text-center py-5">
+            <i class="fas fa-pen-fancy fa-4x text-muted mb-3"></i>
+            <h4 class="card-title">No Campaigns Created Yet</h4>
+            <p class="card-text text-muted mb-4">
+              Start your first campaign now and invite donors to support your
+              mission.
+            </p>
+            <a
+              href="{{ url_for('kreator_create') }}"
+              class="btn btn-primary btn-lg"
+            >
+              <i class="fas fa-plus me-2"></i>Create Your First Campaign
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+{% endblock %}

@@ -1,0 +1,77 @@
+services:
+  web:
+    build: .
+    env_file: .env
+    environment:
+      - FLASK_APP=app.py
+      - FLASK_ENV=production
+      - GANACHE_URL=http://ganache:7545
+    ports:
+      - "5000:8000"
+    depends_on:
+      - db
+      - redis
+      - ganache
+    volumes:
+      - .:/app
+    command: gunicorn -b 0.0.0.0:8000 app:app --workers 3
+
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: debooks
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  ganache:
+    image: trufflesuite/ganache-cli:latest
+    ports:
+      - "7545:7545"
+    command:
+      [
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "7545",
+        "--mnemonic",
+        "concert load couple harbor equip island argue ramp clarify fence smart topic",
+      ]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      - FLASK_APP=app.py
+      - GANACHE_URL=http://ganache:7545
+    depends_on:
+      - redis
+      - db
+      - ganache
+    command: celery -A celery_worker.celery_app worker --loglevel=info
+    volumes:
+      - .:/app
+  beat:
+    build: .
+    env_file: .env
+    environment:
+      - FLASK_APP=app.py
+      - GANACHE_URL=http://ganache:7545
+    depends_on:
+      - redis
+      - db
+      - ganache
+    command: celery -A celery_worker.celery_app beat --loglevel=info
+    volumes:
+      - .:/app
+
+volumes:
+  postgres_data:

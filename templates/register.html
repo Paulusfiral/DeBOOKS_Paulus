@@ -1,0 +1,148 @@
+{% extends 'base.html' %} {% block page_bg %}bg-books-register{% endblock %} {%
+block page_overlay %}{% endblock %} {% block content %}
+<div class="page-container">
+  <div
+    class="d-flex align-items-center justify-content-center min-height-70vh p-3"
+  >
+    <div class="auth-card">
+      <div class="logo text-center mb-3">
+        <i class="fas fa-book-open icon-xxl text-primary"></i>
+        <div class="logo-text mt-2 fw-bold">DeBOOKS</div>
+      </div>
+
+      <h1 class="h4 mb-1">Create Account</h1>
+      <p class="subtitle text-muted mb-3">
+        Join our community to support book campaigns and help readers in need.
+      </p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div
+        class="alert alert-{{ category if category != 'message' else 'warning' }} alert-dismissible fade show"
+        role="alert"
+      >
+        {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        ></button>
+      </div>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <form action="{{ url_for('register') }}" method="POST" novalidate>
+        <div class="mb-3">
+          <label for="username" class="form-label">Full Name / Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-control"
+            placeholder="Enter your full name or username"
+            autocomplete="username"
+            required
+          />
+          <div class="helper-text small text-muted mt-1">
+            This is the name you will use to log in and share your donations.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            placeholder="Create a strong password"
+            autocomplete="new-password"
+            required
+          />
+          <div class="helper-text small text-muted mt-1">
+            Use at least 8 characters with numbers or symbols to keep your
+            account secure.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="wallet_address" class="form-label">Wallet Address</label>
+          <input
+            type="text"
+            id="wallet_address"
+            name="wallet_address"
+            class="form-control"
+            placeholder="0x..."
+            autocomplete="off"
+            required
+          />
+          <div class="helper-text small text-muted mt-1">
+            Your blockchain wallet address is like a secure digital account
+            number.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="role" class="form-label">Select Your Role</label>
+          <select id="role" name="role" class="form-select" required>
+            <option value="" disabled selected>Choose your role</option>
+            <option value="donatur">Donor - Support book campaigns</option>
+            <option value="kreator">Creator - Launch campaigns</option>
+            <option value="admin">Administrator - Manage platform</option>
+          </select>
+          <div class="role-description mt-2 small">
+            Donor: Support campaigns and track your impact. Creator: Build and
+            manage new donation campaigns. Admin: Review campaigns and keep the
+            platform secure.
+          </div>
+        </div>
+
+        <div class="mb-3 d-none" id="admin-code-group">
+          <label for="admin_code" class="form-label">Admin Code</label>
+          <input
+            type="password"
+            id="admin_code"
+            name="admin_code"
+            class="form-control"
+            placeholder="Enter admin code"
+          />
+          <div class="helper-text small text-muted mt-1">
+            Required only if registering as Administrator.
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-auth w-100">
+          <i class="fas fa-user-plus me-2"></i>Create Account
+        </button>
+      </form>
+
+      <div class="auth-link mt-3 text-center">
+        Already have an account? <a href="/login">Log in here</a>
+      </div>
+      <div class="auth-link mt-2 text-center">
+        <a href="/"> <i class="fas fa-arrow-left me-1"></i>Back to Home </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const roleSelect = document.getElementById("role");
+    const adminCodeGroup = document.getElementById("admin-code-group");
+    if (roleSelect) {
+      roleSelect.addEventListener("change", function () {
+        const adminCodeInput = document.getElementById("admin_code");
+        if (this.value === "admin") {
+          adminCodeGroup.classList.remove("d-none");
+          if (adminCodeInput) adminCodeInput.required = true;
+        } else {
+          adminCodeGroup.classList.add("d-none");
+          if (adminCodeInput) adminCodeInput.required = false;
+        }
+      });
+    }
+  });
+</script>
+
+{% endblock %}

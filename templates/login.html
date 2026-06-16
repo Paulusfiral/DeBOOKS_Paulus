@@ -1,0 +1,91 @@
+{% extends 'base.html' %} {% block page_bg %}bg-books-login{% endblock %} {%
+block page_overlay %}{% endblock %} {% block content %}
+<div class="page-container">
+  <div class="d-flex align-items-center justify-content-center min-height-70vh">
+    <div class="auth-card">
+      <div class="logo text-center mb-3">
+        <i class="fas fa-book-open icon-xxl text-primary"></i>
+        <div class="logo-text mt-2 fw-bold">DeBOOKS</div>
+      </div>
+
+      <h1 class="h4 mb-1">Welcome Back</h1>
+      <p class="subtitle text-muted mb-3">
+        Log in to your account and manage your campaigns.
+      </p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div
+        class="alert alert-{{ category if category != 'message' else 'warning' }} alert-dismissible fade show"
+        role="alert"
+      >
+        {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        ></button>
+      </div>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <form action="{{ url_for('login') }}" method="POST" novalidate>
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-control"
+            placeholder="Enter your username"
+            autocomplete="username"
+            required
+            autofocus
+          />
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <div class="mb-3">
+          <label for="wallet_address" class="form-label">Wallet Address</label>
+          <input
+            type="text"
+            id="wallet_address"
+            name="wallet_address"
+            class="form-control"
+            placeholder="0x..."
+            autocomplete="off"
+            required
+          />
+          <div class="helper-text small text-muted mt-1">
+            Your blockchain wallet address (e.g., Ganache account)
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-auth w-100">
+          <i class="fas fa-sign-in-alt me-2"></i>Log In
+        </button>
+      </form>
+
+      <div class="auth-link mt-3 text-center">
+        Don't have an account? <a href="/register">Create one now</a>
+      </div>
+
+      <div class="auth-link mt-2 text-center">
+        <a href="/"> <i class="fas fa-arrow-left me-1"></i>Back to Home</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

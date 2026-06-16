@@ -1,0 +1,82 @@
+{% extends 'base.html' %} {% block content %}
+<h2>Buat Transaksi</h2>
+<div class="container mt-5">
+  <form id="txForm" method="post">
+    <div class="mb-3">
+      <label class="form-label">Judul Buku</label>
+      <input class="form-control" type="text" name="book_title" required />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Jumlah</label>
+      <input
+        class="form-control"
+        type="number"
+        name="book_qty"
+        value="1"
+        min="1"
+        required
+      />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Jumlah (ETH)</label>
+      <input
+        class="form-control"
+        type="text"
+        name="amount"
+        value="0.01"
+        required
+      />
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Alamat Pengirim (opsional)</label>
+      <input
+        class="form-control"
+        type="text"
+        name="from_wallet"
+        placeholder="0x... (kosongkan untuk gunakan server/node default)"
+      />
+      <div class="form-text">
+        Jika server memiliki private key (SERVER_PRIVATE_KEY) akan digunakan
+        untuk menandatangani transaksi. Jika kosong dan node memiliki akun
+        unlocked, node akan digunakan.
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button id="mmPay" type="button" class="btn btn-outline-light">
+        Bayar dengan MetaMask
+      </button>
+      <button id="serverPay" type="submit" class="btn btn-outline-secondary">
+        Bayar tanpa MetaMask
+      </button>
+    </div>
+  </form>
+  <p class="text-muted mt-3" id="txHelpText">
+    Jika MetaMask tidak tersedia, klik tombol "Bayar tanpa MetaMask" untuk
+    menjalankan pembayaran melalui server.
+  </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/gh/ethereum/web3.js@1.8.1/dist/web3.min.js"></script>
+<script src="/static/transactions.js?v=2"></script>
+<script>
+  let campaignId = "{{ campaign_id|default('') }}";
+  const blockchainId = "{{ blockchain_id|default('') }}";
+  document
+    .getElementById("mmPay")
+    .addEventListener("click", () => payWithMetaMask(campaignId, blockchainId));
+
+  // Server-side payment is always available as a fallback.
+  const serverPayButton = document.getElementById("serverPay");
+  if (!window.ethereum) {
+    document.getElementById("txHelpText").innerText =
+      'MetaMask tidak ditemukan. Gunakan tombol "Bayar tanpa MetaMask" untuk pembayaran server-side atau pasang MetaMask jika ingin membayar langsung dari wallet Anda.';
+    document.getElementById("mmPay").disabled = true;
+  } else {
+    document.getElementById("txHelpText").innerText =
+      "Pilih antara bayar lewat MetaMask (client-side) atau Bayar tanpa MetaMask (server-side).";
+    document.getElementById("mmPay").disabled = false;
+  }
+</script>
+{% endblock %}
